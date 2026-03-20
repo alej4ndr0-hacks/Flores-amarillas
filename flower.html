@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="css/main.css" />
+    <link rel="icon" href="img/flowers.png" type="image/x-icon" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Marck+Script&display=swap" rel="stylesheet" />
+    <title>Flower</title>
+    <style>
+      /* ── CARTITA FLOTANTE ── */
+      .carta-btn {
+        position: fixed;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 200;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        cursor: pointer;
+        user-select: none;
+      }
+      .carta-btn .icono {
+        font-size: 2.8rem;
+        animation: flotar 2.4s ease-in-out infinite;
+      }
+      .carta-btn .label {
+        color: #ffe8f0;
+        font-family: "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif;
+        font-size: 0.72rem;
+        letter-spacing: 2.5px;
+        font-weight: 700;
+        text-shadow: 0 0 10px #ff69b4, 0 0 20px #ff69b4;
+        animation: flotar 2.4s ease-in-out infinite;
+      }
+      @keyframes flotar {
+        0%, 100% { transform: translateY(0); }
+        50%       { transform: translateY(-7px); }
+      }
+
+      /* ── MODAL ── */
+      .modal-bg {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        background: rgba(0,0,0,0.8);
+        backdrop-filter: blur(5px);
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        overflow-y: auto;
+      }
+      .modal-bg.open { display: flex; }
+      .modal-box {
+        background: #140800;
+        border: 2px solid #b8732a;
+        border-radius: 14px;
+        max-width: 650px;
+        width: 100%;
+        position: relative;
+        box-shadow: 0 0 50px rgba(196,132,60,0.55);
+        animation: popIn 0.4s ease;
+      }
+      @keyframes popIn {
+        from { opacity:0; transform: scale(0.88) translateY(30px); }
+        to   { opacity:1; transform: scale(1) translateY(0); }
+      }
+      .modal-cerrar {
+        position: absolute; top: 10px; right: 14px;
+        background: none; border: none;
+        color: #f5d08a; font-size: 1.7rem;
+        cursor: pointer; line-height: 1; z-index: 5;
+      }
+      .modal-cerrar:hover { color: #fff; }
+      .modal-titulo {
+        font-family: "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif;
+        font-size: 1rem; text-align: center;
+        padding: 18px 24px 10px; color: #f5d08a;
+        font-weight: 700; letter-spacing: 1px;
+        border-bottom: 1px solid #b8732a44;
+        margin: 0;
+      }
+      .contenedor-carta { display: flex; justify-content: center; padding: 20px 16px 28px; }
+      .envoltura-sobre { position: relative; width: min(340px, 92vw); }
+      .sobre {
+        width: 100%; background: #fdf3e0;
+        border: 2px solid #c4843c; border-radius: 4px 4px 0 0;
+        overflow: hidden; box-shadow: 0 8px 28px rgba(0,0,0,.5);
+      }
+      .carta { width: 100%; padding: 16px 18px; background: #fffef5; border: 1px solid #e8d5a3; box-sizing: border-box; }
+      .contenido-carta { font-family: "Marck Script", cursive; font-size: .83rem; color: #3b2510; line-height: 1.85; }
+      .contenido-carta strong { color: #8b1a1a; }
+      .corazon-sobre { position: absolute; top: -13px; left: 50%; margin-left: -14px; width: 26px; height: 26px; background: #c0392b; transform: rotate(45deg); }
+      .corazon-sobre::before, .corazon-sobre::after { content: ""; position: absolute; width: 26px; height: 26px; background: #c0392b; border-radius: 50%; }
+      .corazon-sobre::before { top: -13px; left: 0; }
+      .corazon-sobre::after  { top: 0; left: -13px; }
+      .solapa-der { position: absolute; bottom: 0; right: 0; width: 0; height: 0; border-style: solid; border-width: 0 0 55px min(170px,46vw); border-color: transparent transparent #d4b483 transparent; }
+      .solapa-izq { position: absolute; bottom: 0; left: 0; width: 0; height: 0; border-style: solid; border-width: 55px 0 0 min(170px,46vw); border-color: transparent transparent transparent #c9a96e; }
+    </style>
+  </head>
+  <body class="container">
+
+    <!-- CAMBIO 1: src apunta a la nueva canción -->
+    <audio src="sound/te_mando_flores.mp3" autoplay id="audioFlores"></audio>
+
+    <div id="lyrics"></div>
+
+    <!-- CAMBIO 2: texto del titulo -->
+    <h1 class="titulo">Dicen que el amarillo es el color de la felicidad y, para mí, esa felicidad tiene tu nombre. Estas flores son solo un reflejo de la alegría que traes a mi vida; gracias por iluminar cada uno de mis días con tu sola presencia y por ser mi luz constante.</h1>
+
+    <div class="night"></div>
+    <div class="flowers">
+      <div class="flower flower--1">
+        <div class="flower__leafs flower__leafs--1">
+          <div class="flower__leaf flower__leaf--1"></div>
+          <div class="flower__leaf flower__leaf--2"></div>
+          <div class="flower__leaf flower__leaf--3"></div>
+          <div class="flower__leaf flower__leaf--4"></div>
+          <div class="flower__white-circle"></div>
+          <div class="flower__light flower__light--1"></div>
+          <div class="flower__light flower__light--2"></div>
+          <div class="flower__light flower__light--3"></div>
+          <div class="flower__light flower__light--4"></div>
+          <div class="flower__light flower__light--5"></div>
+          <div class="flower__light flower__light--6"></div>
+          <div class="flower__light flower__light--7"></div>
+          <div class="flower__light flower__light--8"></div>
+        </div>
+        <div class="flower__line">
+          <div class="flower__line__leaf flower__line__leaf--1"></div>
+          <div class="flower__line__leaf flower__line__leaf--2"></div>
+          <div class="flower__line__leaf flower__line__leaf--3"></div>
+          <div class="flower__line__leaf flower__line__leaf--4"></div>
+          <div class="flower__line__leaf flower__line__leaf--5"></div>
+          <div class="flower__line__leaf flower__line__leaf--6"></div>
+        </div>
+      </div>
+
+      <div class="flower flower--2">
+        <div class="flower__leafs flower__leafs--2">
+          <div class="flower__leaf flower__leaf--1"></div>
+          <div class="flower__leaf flower__leaf--2"></div>
+          <div class="flower__leaf flower__leaf--3"></div>
+          <div class="flower__leaf flower__leaf--4"></div>
+          <div class="flower__white-circle"></div>
+          <div class="flower__light flower__light--1"></div>
+          <div class="flower__light flower__light--2"></div>
+          <div class="flower__light flower__light--3"></div>
+          <div class="flower__light flower__light--4"></div>
+          <div class="flower__light flower__light--5"></div>
+          <div class="flower__light flower__light--6"></div>
+          <div class="flower__light flower__light--7"></div>
+          <div class="flower__light flower__light--8"></div>
+        </div>
+        <div class="flower__line">
+          <div class="flower__line__leaf flower__line__leaf--1"></div>
+          <div class="flower__line__leaf flower__line__leaf--2"></div>
+          <div class="flower__line__leaf flower__line__leaf--3"></div>
+          <div class="flower__line__leaf flower__line__leaf--4"></div>
+        </div>
+      </div>
+
+      <div class="flower flower--3">
+        <div class="flower__leafs flower__leafs--3">
+          <div class="flower__leaf flower__leaf--1"></div>
+          <div class="flower__leaf flower__leaf--2"></div>
+          <div class="flower__leaf flower__leaf--3"></div>
+          <div class="flower__leaf flower__leaf--4"></div>
+          <div class="flower__white-circle"></div>
+          <div class="flower__light flower__light--1"></div>
+          <div class="flower__light flower__light--2"></div>
+          <div class="flower__light flower__light--3"></div>
+          <div class="flower__light flower__light--4"></div>
+          <div class="flower__light flower__light--5"></div>
+          <div class="flower__light flower__light--6"></div>
+          <div class="flower__light flower__light--7"></div>
+          <div class="flower__light flower__light--8"></div>
+        </div>
+        <div class="flower__line">
+          <div class="flower__line__leaf flower__line__leaf--1"></div>
+          <div class="flower__line__leaf flower__line__leaf--2"></div>
+          <div class="flower__line__leaf flower__line__leaf--3"></div>
+          <div class="flower__line__leaf flower__line__leaf--4"></div>
+        </div>
+      </div>
+
+      <div class="grow-ans" style="--d: 1.2s">
+        <div class="flower__g-long">
+          <div class="flower__g-long__top"></div>
+          <div class="flower__g-long__bottom"></div>
+        </div>
+      </div>
+
+      <div class="growing-grass">
+        <div class="flower__grass flower__grass--1">
+          <div class="flower__grass--top"></div>
+          <div class="flower__grass--bottom"></div>
+          <div class="flower__grass__leaf flower__grass__leaf--1"></div>
+          <div class="flower__grass__leaf flower__grass__leaf--2"></div>
+          <div class="flower__grass__leaf flower__grass__leaf--3"></div>
+          <div class="flower__grass__leaf flower__grass__leaf--4"></div>
+          <div class="flower__grass__leaf flower__grass__leaf--5"></div>
+          <div class="flower__grass__leaf flower__grass__leaf--6"></div>
+          <div class="flower__grass__leaf flower__grass__leaf--7"></div>
+          <div class="flower__grass__leaf flower__grass__leaf--8"></div>
+          <div class="flower__grass__overlay"></div>
+        </div>
+      </div>
+
+      <div class="growing-grass">
+        <div class="flower__grass flower__grass--2">
+          <div class="flower__grass--top"></div>
+          <div class="flower__grass--bottom"></div>
+          <div class="flower__grass__leaf flower__grass__leaf--1"></div>
+          <div class="flower__grass__leaf flower__grass__leaf--2"></div>
+          <div class="flower__grass__leaf flower__grass__leaf--3"></div>
+          <div class="flower__grass__leaf flower__grass__leaf--4"></div>
+          <div class="flower__grass__leaf flower__grass__leaf--5"></div>
+          <div class="flower__grass__leaf flower__grass__leaf--6"></div>
+          <div class="flower__grass__leaf flower__grass__leaf--7"></div>
+          <div class="flower__grass__leaf flower__grass__leaf--8"></div>
+          <div class="flower__grass__overlay"></div>
+        </div>
+      </div>
+
+      <div class="grow-ans" style="--d: 2.4s">
+        <div class="flower__g-right flower__g-right--1">
+          <div class="leaf"></div>
+        </div>
+      </div>
+
+      <div class="grow-ans" style="--d: 2.8s">
+        <div class="flower__g-right flower__g-right--2">
+          <div class="leaf"></div>
+        </div>
+      </div>
+
+      <div class="grow-ans" style="--d: 2.8s">
+        <div class="flower__g-front">
+          <div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--1"><div class="flower__g-front__leaf"></div></div>
+          <div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--2"><div class="flower__g-front__leaf"></div></div>
+          <div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--3"><div class="flower__g-front__leaf"></div></div>
+          <div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--4"><div class="flower__g-front__leaf"></div></div>
+          <div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--5"><div class="flower__g-front__leaf"></div></div>
+          <div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--6"><div class="flower__g-front__leaf"></div></div>
+          <div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--7"><div class="flower__g-front__leaf"></div></div>
+          <div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--8"><div class="flower__g-front__leaf"></div></div>
+          <div class="flower__g-front__line"></div>
+        </div>
+      </div>
+
+      <div class="grow-ans" style="--d: 3.2s">
+        <div class="flower__g-fr">
+          <div class="leaf"></div>
+          <div class="flower__g-fr__leaf flower__g-fr__leaf--1"></div>
+          <div class="flower__g-fr__leaf flower__g-fr__leaf--2"></div>
+          <div class="flower__g-fr__leaf flower__g-fr__leaf--3"></div>
+          <div class="flower__g-fr__leaf flower__g-fr__leaf--4"></div>
+          <div class="flower__g-fr__leaf flower__g-fr__leaf--5"></div>
+          <div class="flower__g-fr__leaf flower__g-fr__leaf--6"></div>
+          <div class="flower__g-fr__leaf flower__g-fr__leaf--7"></div>
+          <div class="flower__g-fr__leaf flower__g-fr__leaf--8"></div>
+        </div>
+      </div>
+
+      <div class="long-g long-g--0">
+        <div class="grow-ans" style="--d: 3s"><div class="leaf leaf--0"></div></div>
+        <div class="grow-ans" style="--d: 2.2s"><div class="leaf leaf--1"></div></div>
+        <div class="grow-ans" style="--d: 3.4s"><div class="leaf leaf--2"></div></div>
+        <div class="grow-ans" style="--d: 3.6s"><div class="leaf leaf--3"></div></div>
+      </div>
+      <div class="long-g long-g--1">
+        <div class="grow-ans" style="--d: 3.6s"><div class="leaf leaf--0"></div></div>
+        <div class="grow-ans" style="--d: 3.8s"><div class="leaf leaf--1"></div></div>
+        <div class="grow-ans" style="--d: 4s"><div class="leaf leaf--2"></div></div>
+        <div class="grow-ans" style="--d: 4.2s"><div class="leaf leaf--3"></div></div>
+      </div>
+      <div class="long-g long-g--2">
+        <div class="grow-ans" style="--d: 4s"><div class="leaf leaf--0"></div></div>
+        <div class="grow-ans" style="--d: 4.2s"><div class="leaf leaf--1"></div></div>
+        <div class="grow-ans" style="--d: 4.4s"><div class="leaf leaf--2"></div></div>
+        <div class="grow-ans" style="--d: 4.6s"><div class="leaf leaf--3"></div></div>
+      </div>
+      <div class="long-g long-g--3">
+        <div class="grow-ans" style="--d: 4s"><div class="leaf leaf--0"></div></div>
+        <div class="grow-ans" style="--d: 4.2s"><div class="leaf leaf--1"></div></div>
+        <div class="grow-ans" style="--d: 3s"><div class="leaf leaf--2"></div></div>
+        <div class="grow-ans" style="--d: 3.6s"><div class="leaf leaf--3"></div></div>
+      </div>
+      <div class="long-g long-g--4">
+        <div class="grow-ans" style="--d: 4s"><div class="leaf leaf--0"></div></div>
+        <div class="grow-ans" style="--d: 4.2s"><div class="leaf leaf--1"></div></div>
+        <div class="grow-ans" style="--d: 3s"><div class="leaf leaf--2"></div></div>
+        <div class="grow-ans" style="--d: 3.6s"><div class="leaf leaf--3"></div></div>
+      </div>
+      <div class="long-g long-g--5">
+        <div class="grow-ans" style="--d: 4s"><div class="leaf leaf--0"></div></div>
+        <div class="grow-ans" style="--d: 4.2s"><div class="leaf leaf--1"></div></div>
+        <div class="grow-ans" style="--d: 3s"><div class="leaf leaf--2"></div></div>
+        <div class="grow-ans" style="--d: 3.6s"><div class="leaf leaf--3"></div></div>
+      </div>
+      <div class="long-g long-g--6">
+        <div class="grow-ans" style="--d: 4.2s"><div class="leaf leaf--0"></div></div>
+        <div class="grow-ans" style="--d: 4.4s"><div class="leaf leaf--1"></div></div>
+        <div class="grow-ans" style="--d: 4.6s"><div class="leaf leaf--2"></div></div>
+        <div class="grow-ans" style="--d: 4.8s"><div class="leaf leaf--3"></div></div>
+      </div>
+      <div class="long-g long-g--7">
+        <div class="grow-ans" style="--d: 3s"><div class="leaf leaf--0"></div></div>
+        <div class="grow-ans" style="--d: 3.2s"><div class="leaf leaf--1"></div></div>
+        <div class="grow-ans" style="--d: 3.5s"><div class="leaf leaf--2"></div></div>
+        <div class="grow-ans" style="--d: 3.6s"><div class="leaf leaf--3"></div></div>
+      </div>
+
+    </div><!-- fin .flowers -->
+
+    <!-- CAMBIO 3: cartita añadida -->
+    <div class="carta-btn" onclick="abrirCarta()">
+      <span class="icono">💌</span>
+      <span class="label">✦ ÁBREMEEE MI AMOR ✦</span>
+    </div>
+
+    <div class="modal-bg" id="modal">
+      <div class="modal-box">
+        <button class="modal-cerrar" onclick="cerrarCarta()">✕</button>
+        <p class="modal-titulo">Thalia: El brillo de mi vida en cada pétalo 💛</p>
+        <div class="contenedor-carta">
+          <div class="envoltura-sobre">
+            <div class="sobre">
+              <div class="carta">
+                <div class="contenido-carta">
+                  <strong>Mi amor,</strong>
+                  <p style="margin-top:8px;">
+                    Dicen que el amarillo es el color de la felicidad, pero para mí, esa felicidad tiene tu nombre.
+                    Sé que el día de las flores amarillas es oficialmente mañana, pero el sentimiento de querer regalarte flores
+                    y verte sonreír es algo eterno que no entiende de calendarios ni de esperas.
+                    No podía aguardar ni un segundo más para decirte lo mucho que significas para mí.
+                    <br><br>
+                    Estas rosas amarillas son el reflejo de la alegría inmensa que traes a mi vida y quiero que hoy signifiquen
+                    el amor verdadero que siento por ti. Cada pétalo representa la luz que irradias y cómo iluminas cada uno
+                    de mis días con tu sola presencia. Gracias por ser mi luz constante y por convertir lo cotidiano en algo extraordinario.
+                    <br><br>
+                    Quiero que sepas que amo absolutamente todo de ti. Me gustas muchísimo y no hay un solo día en el que no estés
+                    en mis pensamientos; eres mi motor y mi inspiración. Hoy te reafirmo que siempre te seré fiel y que mi compromiso
+                    de amarte para toda la vida es real y profundo.
+                    <br><br>
+                    No hace falta una fecha especial para recordarte que quiero estar a tu lado por siempre. Eres mi sol,
+                    mi motivo para ser feliz y la persona que elegiré cada mañana. Te amaré por siempre, hoy, mañana y toda la eternidad.
+                    <br><br>
+                    <strong>Con todo mi amor, tu novio Alejandro. 💛</strong>
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="corazon-sobre"></div>
+            <div class="solapa-der"></div>
+            <div class="solapa-izq"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="anim.js"></script>
+    <script src="main.js"></script>
+    <script>
+      // El usuario ya hizo click en index.html, así que el audio puede reproducirse
+      var audioEl = document.getElementById("audioFlores");
+
+      // Intentar play inmediato
+      var playPromise = audioEl.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(function() {
+          // Si aún así falla, esperar cualquier interacción
+          var startAudio = function() {
+            audioEl.play();
+            document.removeEventListener("click",      startAudio);
+            document.removeEventListener("touchstart", startAudio);
+            document.removeEventListener("keydown",    startAudio);
+          };
+          document.addEventListener("click",      startAudio, { once: true });
+          document.addEventListener("touchstart", startAudio, { once: true });
+          document.addEventListener("keydown",    startAudio, { once: true });
+
+          // Mostrar aviso visual
+          var aviso = document.createElement("div");
+          aviso.innerHTML = "🎵 Toca la pantalla para escuchar la canción";
+          aviso.style.cssText = "position:fixed;top:20px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.7);color:#fff;padding:10px 20px;border-radius:20px;font-family:Arial,sans-serif;font-size:14px;z-index:9999;cursor:pointer;";
+          document.body.appendChild(aviso);
+          aviso.addEventListener("click", function() {
+            audioEl.play();
+            aviso.remove();
+          });
+        });
+      }
+
+      // Modal
+      function abrirCarta()  { document.getElementById("modal").classList.add("open"); }
+      function cerrarCarta() { document.getElementById("modal").classList.remove("open"); }
+      document.getElementById("modal").addEventListener("click", function(e) {
+        if (e.target === this) cerrarCarta();
+      });
+    </script>
+  </body>
+</html>
